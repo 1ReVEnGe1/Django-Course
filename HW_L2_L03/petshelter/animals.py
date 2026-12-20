@@ -1,3 +1,8 @@
+from exceptions import (
+    AnimalAlreadyAdoptedError,
+    AnimalNotAdoptedError
+    )
+
 class Animal:
     def __init__(self, name, age, gender, breed):
         self.name = name
@@ -27,6 +32,18 @@ class Animal:
         """ return animal sound """
         return '...'
     
+    def _assign_adopter(self, adopter):
+        if self.adopted:
+            raise AnimalAlreadyAdoptedError("This animal already adopted")
+        
+        self._adopter = adopter
+        
+    def _remove_adopter(self):
+        if not self.adopted:
+            raise AnimalNotAdoptedError("This animal does not have any adopter")
+        
+        self._adopter = None
+        
     @property
     def species(self):
         return type(self).__name__

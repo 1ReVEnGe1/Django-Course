@@ -1,5 +1,9 @@
-from validators import validate_animal
-from animals import Dog
+from validators import validate_animal, validate_phone, validate_national_id
+from exceptions import (
+    DuplicateAnimalError,
+    MaximumAdoptionReachedError,
+    AnimalNotFoundError
+)
 
 class Adopter:
     MAX_ADOPTED_ANIMALS = 9
@@ -14,10 +18,10 @@ class Adopter:
         validate_animal(animal)
         
         if animal in self._adopted_animals:
-            raise ValueError("Animal is already registered with this adopter.")
+            raise DuplicateAnimalError("Animal is already registered with this adopter.")
         
         if not self.can_adopt:
-            raise ValueError(f"Maximum adoption limit of  {self.MAX_ADOPTED_ANIMALS} animals reached.")
+            raise MaximumAdoptionReachedError(f"Maximum adoption limit of  {self.MAX_ADOPTED_ANIMALS} animals reached.")
         
         self._adopted_animals.append(animal)
     
@@ -25,10 +29,30 @@ class Adopter:
         validate_animal(animal)
         
         if animal not in self._adopted_animals:
-            raise ValueError(f"{animal} is not registered with this adopter.")
+            raise AnimalNotFoundError(f"{animal} is not registered with this adopter.")
         
         self._adopted_animals.remove(animal)
+    
+    @property
+    def phone(self):
+        return self._phone
+    
+    @phone.setter
+    def phone(self, phone):
+        validate_phone(phone)
+        self._phone = phone
         
+    
+    @property
+    def national_id(self):
+        return self._national_id
+    
+    @national_id.setter
+    def national_id(self, value):
+        validate_national_id(value)
+        self._national_id = value
+        
+    
     @property
     def adopted_animals(self):
         return tuple(self._adopted_animals)
@@ -48,21 +72,3 @@ class Adopter:
         return f"{self.name} ({self.adoption_count}/{self.MAX_ADOPTED_ANIMALS} animals)"
     
     
-if __name__ == "__main__":
-    person1 = Adopter("Amirreza Nouri", '09386703273', '1630305316')
-    
-    dogs = [
-        Dog(f"Dog-{i}", 3, "male", "Husky")
-        for i in range(1, 11)
-    ]
-    
-    for i, dog in enumerate(dogs, 1):
-        try:
-            person1._add_animal(dog)
-        except (ValueError, TypeError) as error:
-            print(error)
-        else:
-            print(f"{dog.name} added successfully")
-            
-    print(person1.adoption_count)
-    print(person1.can_adopt)

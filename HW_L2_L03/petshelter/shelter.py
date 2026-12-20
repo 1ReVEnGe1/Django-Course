@@ -1,5 +1,15 @@
-from animals import Animal, Dog, Cat
+from animals import  Dog, Cat
 from validators import validate_animal
+from people import Adopter
+
+from exceptions import (
+    DuplicateAnimalError,
+    AnimalNotFoundError,
+    AnimalAlreadyAdoptedError,
+    MaximumAdoptionReachedError,
+    AnimalNotAdoptedError,
+    InvalidSearchQueryError
+)
 
 class Shelter:
     def __init__(self):
@@ -8,23 +18,23 @@ class Shelter:
     def add_animal(self, animal):
         """ Add animal to the animals list """
 
-        self.validate_animal(animal)
+        validate_animal(animal)
           
         if animal in self._animals:
-            raise ValueError("Animal already exists in the shelter")
+            raise DuplicateAnimalError("Animal already exists in the shelter")
         
         self._animals.append(animal)
     
     def remove_animal(self, animal):
         """ Remove animal from the animals list """        
 
-        self.validate_animal(animal)
+        validate_animal(animal)
         
         if animal not in self._animals:
-            raise ValueError("Animal does not exist in the shelter")
+            raise AnimalNotFoundError("Animal does not exist in the shelter")
         
         if animal.adopted:
-            raise ValueError("Cannot remove an adopted animal")
+            raise AnimalAlreadyAdoptedError("Cannot remove an adopted animal")
         
         self._animals.remove(animal)
     
@@ -53,6 +63,39 @@ class Shelter:
         ]
         
         return result
+    
+    def adopt_animal(self, animal, adopter):
+        """ Adopt animal to a specific adopter """
+        
+        self._validate_adopter(adopter)
+        validate_animal(animal)
+        
+        self._ensure_animal_exists(animal)
+        
+        if animal.adopted:
+            raise AnimalAlreadyAdoptedError(f"{animal.name} already adopted")
+        
+        if not adopter.can_adopt:
+            raise MaximumAdoptionReachedError(f"{adopter.name} has reached the adoption limit.")
+        
+        adopter._add_animal(animal)
+        animal._assign_adopter(adopter)
+     
+    def return_animal(self, animal):
+        """ Return adopted animal to the shelter """
+        
+        validate_animal(animal)   
+        
+        self._ensure_animal_exists(animal)
+        
+        if not animal.adopted:
+            raise AnimalNotAdoptedError(f"{animal.name}  has not been adopted.")
+        
+        animal_adopter = animal.adopter
+        
+        animal_adopter._remove_animal(animal)
+        animal._remove_adopter()
+        
     
     @property
     def available_animals(self):
@@ -87,27 +130,30 @@ class Shelter:
         query = query.strip()
                        
         if not query:
-            raise ValueError("You can not enter an empty string")
+            raise InvalidSearchQueryError("You can not enter an empty string")
         
         query = query.casefold()
-        return query 
+        return query
     
+    @staticmethod
+    def _validate_adopter(adopter):
+        """ Check if entered adopter type is inhertied from Adopter class """
+        if not isinstance(adopter, Adopter):
+            raise TypeError("Invalid adopter type")
+    
+    def _ensure_animal_exists(self, animal):
+        if animal not in self._animals:
+            raise AnimalNotFoundError(f"{animal.name} does not exist in the shelter")
+        
 
 if __name__ == "__main__":
-    shelter1 = Shelter()            
+    
+    shelter1 = Shelter()
+
     dog1 = Dog("Rex", 12, "male", "German Shepherd")
-    dog2 = Dog("Rex", 5, "male", "Husky")
-    cat1 = Cat("Moka", 4, "female", "Siamese")
-    cat2 = Cat("Luna", 3, "female", "Persian")
+    dog2 = Dog("Max", 5, "male", "Husky")
+
+    shelter1.remove_animal(dog2)
 
     shelter1.add_animal(dog1)
-    shelter1.add_animal(dog2)
-    shelter1.add_animal(cat1)
-    shelter1.add_animal(cat2)
-    
-    cat2.adopted = True
-
-    # print(shelter1.search_by_name('rex  ')) 
-    # print(shelter1.search_by_species('BIRD  ')) 
-    print(shelter1.available_animals)
-    print(shelter1.adopted_animals)
+    shelter1.add_animal(dog1)
