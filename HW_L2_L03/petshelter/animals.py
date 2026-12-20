@@ -4,7 +4,7 @@ class Animal:
         self.age = age
         self.gender = gender
         self.breed = breed
-        self.adopted = False
+        self._adopter = None
         
     def show_info(self):
         """ Show animal information """
@@ -13,7 +13,7 @@ class Animal:
         Animal Information
         -------------------------
         Name: {self.name.title()} 
-        Species: {type(self).__name__} 
+        Species: {self.species} 
         Age: {self.age} 
         Gender: {self.gender.title()} 
         Breed: {self.breed} 
@@ -26,7 +26,26 @@ class Animal:
     def make_sound(self):
         """ return animal sound """
         return '...'
-        
+    
+    @property
+    def species(self):
+        return type(self).__name__
+    
+    @property
+    def adopted(self):
+        return self.adopter is not None
+    
+    @property
+    def adopter(self):
+        return self._adopter
+    
+    def __repr__(self):
+        return f"{type(self).__name__}(name = {self.name!r}, age={self.age})"
+    
+    def __str__(self):
+        return f"{self.name} - {self.species} ({self.age} years old)"
+ 
+       
 class Dog(Animal):
     def make_sound(self):
         return "hap hap"
@@ -44,8 +63,10 @@ class Dinosaur(Animal):
         return "khhh khhhououo"
     
 
-dog1 = Dog('rex', 12, 'male', 'German Shepherd')
-cat1 = Cat('moka', 4, 'female', 'Siamese')
-bird1 = Bird('jik', 2, 'female', 'Persian')
-dinosaur1 = Dinosaur('tirex', 2, 'male', 'tirex-type')
+if __name__ == "__main__":
+    dog1 = Dog("Rex", 12, "male", "German Shepherd")
 
+    print(dog1.adopter)
+    print(dog1.adopted)
+    print(type(dog1.adopted))
+    print(dog1.species)
