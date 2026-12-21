@@ -6,7 +6,6 @@ from exceptions import (
     InvalidNationalIDError
 )
 
-
 PHONE_PATTERN = re.compile(r"09[0-9]{9}")
 NATIONAL_ID_PATTERN = re.compile(r"[0-9]{10}")
 
